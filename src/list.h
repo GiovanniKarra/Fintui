@@ -8,15 +8,15 @@ typedef struct {
 	size_t size;
 	size_t cap;
 	size_t len;
-} list;
+} list_t;
 
-void list_new(list*, size_t);
-void list_new_from_cap(list*, size_t, size_t);
-void list_destroy(list*);
+void list_new(list_t*, size_t);
+void list_new_from_cap(list_t*, size_t, size_t);
+void list_destroy(list_t*);
 
-int list_add(list*, const void*);
-int list_remove_at(list*, size_t);
-void *list_get(const list*, size_t);
-void list_clear(list*);
+int list_add(list_t*, const void*);
+int list_remove_at(list_t*, size_t);
+void *list_get(const list_t*, size_t);
+void list_clear(list_t*);
 
 #endif

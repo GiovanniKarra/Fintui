@@ -69,7 +69,7 @@ time_t time_from_date(const char *date) {
 	return timegm(&tp);
 }
 
-size_t entry_to_string(const entry *entry, char sep, char *output) {
+size_t entry_to_string(const entry_t *entry, char sep, char *output) {
 	struct tm *t = localtime(&entry->date);
 
 	output[0] = '\0';
@@ -85,25 +85,26 @@ size_t entry_to_string(const entry *entry, char sep, char *output) {
 	return strlen(output);
 }
 
-int write_to_csv(const list *entries) {
+int write_to_csv(const list_t *entries) {
 	FILE *file = open_fin_data_file("w");
-	fclose(file);
-
-	file = open_fin_data_file("a");
+	// fclose(file);
+	//
+	// file = open_fin_data_file("a");
 
 	for (size_t i = 0; i < entries->len; i++) {
 		char out[256] = "";
-		entry *entr = list_get(entries, i);
+		entry_t *entr = list_get(entries, i);
 		size_t res = entry_to_string(entr, ',', out);
 		fwrite(out, sizeof(char), res, file);
 		if (i < entries->len-1)
 			fwrite("\n", sizeof(char), 1, file);
 	}
 	
+	fclose(file);
 	return 0;
 }
 
-int read_from_csv(list *entries) {
+int read_from_csv(list_t *entries) {
 	FILE *file = open_fin_data_file("r");
 	list_clear(entries);
 
@@ -111,7 +112,7 @@ int read_from_csv(list *entries) {
 	char *line = buff;
 	size_t len;
 	while (getline(&line, &len, file) != -1) {
-		entry entr = { 0 };
+		entry_t entr = { 0 };
 		int mm, dd, yy;
 
 		int res = sscanf(line, "%02d/%02d/%02d,%f,%[^,],%s", &dd, &mm, &yy, &entr.flux, entr.type, entr.detail);
@@ -121,7 +122,7 @@ int read_from_csv(list *entries) {
 
 		struct tm tp = { 0 };
 		tp.tm_mday = dd;
-		tp.tm_mon = mm;
+		tp.tm_mon = mm-1;
 		tp.tm_year = yy+100;
 		entr.date = timegm(&tp);
 

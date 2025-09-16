@@ -4,37 +4,37 @@
 #include <stdio.h>
 
 
-void list_new_from_cap(list *output, size_t cap, size_t elemsize) {
+void list_new_from_cap(list_t *output, size_t cap, size_t elemsize) {
 	output->len = 0;
 	output->cap = cap;
 	output->size = elemsize;
 	output->arr = realloc(output->arr, output->cap*output->size);
 }
 
-void list_new(list *output, size_t elemsize) {
+void list_new(list_t *output, size_t elemsize) {
 	list_new_from_cap(output, 8, elemsize);
 }
 
-void list_destroy(list *output) {
+void list_destroy(list_t *output) {
 	free(output->arr);
 }
 
-int check_cap(list *l) {
+int check_cap(list_t *l) {
 	int status = 0;
 	if (l->len == l->cap) {
 		l->cap *= 2;
-		l->arr = realloc(l->arr, l->cap);
+		l->arr = realloc(l->arr, l->cap*l->size);
 		status = l->arr == NULL? -1: 1;
 	}
 	else if (l->len < l->cap/4) {
 		l->cap /= 2;
-		l->arr = realloc(l->arr, l->cap);
+		l->arr = realloc(l->arr, l->cap*l->size);
 		status = l->arr == NULL? -1: 2;
 	}
 	return status;
 }
 
-int list_add(list *l, const void *elem) {
+int list_add(list_t *l, const void *elem) {
 	int err = check_cap(l);
 	if (err == -1) return -1;
 
@@ -45,7 +45,7 @@ int list_add(list *l, const void *elem) {
 	return 0;
 }
 
-int list_remove_at(list *l, size_t index) {
+int list_remove_at(list_t *l, size_t index) {
 	if (index >= l->len) return -1;
 
 	void *spot = list_get(l, index);
@@ -58,18 +58,18 @@ int list_remove_at(list *l, size_t index) {
 	return 0;
 }
 
-void *list_get(const list *l, size_t index) {
+void *list_get(const list_t *l, size_t index) {
 	if (index >= l->len) return NULL;
 	void *elem = l->arr + index*l->size;
 	return elem;
 }
 
-void list_clear(list *l) {
+void list_clear(list_t *l) {
 	list_new(l, l->size);
 }
 
 
-void print_debug(list *l, const char *s) {
+void print_debug(list_t *l, const char *s) {
 	printf("%s\n", s);
 	printf("[");
 	for (int i = 0; i < l->len; i++) {
@@ -80,7 +80,7 @@ void print_debug(list *l, const char *s) {
 }
 
 void test_list() {
-	list l;
+	list_t l;
 	list_new(&l, sizeof(int));
 
 	print_debug(&l, "at first");

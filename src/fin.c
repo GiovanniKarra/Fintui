@@ -1,22 +1,25 @@
+#include <stdio.h>
 #include <string.h>
 #include "fin.h"
 #include "list.h"
 
 
-float get_flux_per_day(list *entries, entry_filter *filter) {
+bool filter_entry(const entry_filter_t* filter, const entry_t *entr) {
+	return (strncmp(filter->detail_filter, entr->detail, strlen(filter->detail_filter))
+		|| strncmp(filter->type_filter, entr->type, strlen(filter->type_filter)));
+}
+
+void get_flux_per_day(const list_t *entries, const entry_filter_t *filter, anal_res_t *res) {
 	time_t now;
 	time(&now);
 	time_t oldest = now;
 	float sum = 0.0;
 
 	for (size_t i = 0; i < entries->len; i++) {
-		entry *curr = list_get(entries, i);
-		if (strncmp(filter->detail_filter, curr->detail, strlen(filter->detail_filter))
-			|| strncmp(filter->type_filter, curr->type, strlen(filter->type_filter))) continue;
+		entry_t *curr = list_get(entries, i);
+		if (filter_entry(filter, curr)) continue;
 
-		time_t t;
-		time(&t);
-		if (t < oldest) oldest = t;
+		if (curr->date < oldest) oldest = curr->date;
 
 		sum += curr->flux;
 	}
@@ -24,5 +27,8 @@ float get_flux_per_day(list *entries, entry_filter *filter) {
 	time_t duration = now-oldest;
 	float avg = sum/duration*3600*24;
 
-	return avg;
+	res->total_flux = sum;
+	res->per_day = avg;
+	res->per_week = avg*7;
+	res->per_month = avg*30;
 }
